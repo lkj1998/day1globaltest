@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day1Global | 生而全球</title>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Neo-Futurism / Web3 Cool Theme */
+        :root {
+            /* 冷色调基底：深空黑/午夜蓝 */
+            --bg-deep: #0B0C15; 
+            /* 玻璃态卡片 */
+            --bg-card: rgba(30, 41, 59, 0.4);
+            
+            --text-primary: #F8FAFC;   /* 冷白 */
+            --text-secondary: #94A3B8; /* 科技灰 */
+            
+            /* 核心冷色系变量 */
+            --accent-purple: #8B5CF6;  /* 赛博紫 */
+            --accent-blue: #38BDF8;    /* 电光蓝 */
+            --accent-green: #34D399;   /* 信号绿 */
+            
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            
+            /* 背景重构：深空极光 + 网格 */
+            background-image: 
+                /* 左上角：深蓝光晕 */
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+                /* 右上角：赛博紫光晕 */
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                /* 右下角：深蓝光晕 */
+                radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.1) 0px, transparent 50%),
+                /* 科技网格线 */
+                linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            background-attachment: fixed;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-purple);
+        }
+
+        /* 玻璃态导航 */
+        .nav-glass {
+            background: rgba(11, 12, 21, 0.7);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 冷色渐变文字 */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 科技卡片 - 冷色微光 */
+        .tech-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+        .tech-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-purple), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s;
+        }
+        .tech-card:hover::before {
+            transform: translateX(100%);
+        }
+        .tech-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* 终端打字机效果光标 */
+        .cursor-blink {
+            display: inline-block;
+            width: 10px;
+            height: 1.2em;
+            background-color: var(--accent-green);
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* 按钮光效 - 霓虹感 */
+        .btn-glow {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+        .btn-glow::after {
+            content: '';
+            position: absolute;
+            top: -50%; right: -50%; bottom: -50%; left: -50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.2) 50%, rgba(255,255,255,0));
+            transform: rotateZ(60deg) translate(-5em, 7.5em);
+            z-index: -1;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        .btn-glow:hover::after {
+            opacity: 1;
+            transform: rotateZ(60deg) translate(1em, -9em);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Custom Icons ---
+        const Icon = ({ path, size = 24, className = "", fill = "none" }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width={size} 
+                height={size} 
+                viewBox="0 0 24 24" 
+                fill={fill} 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className}
+            >
+                {path}
+            </svg>
+        );
+
+        const Icons = {
+            Globe: (props) => <Icon {...props} path={<><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></>} />,
+            Play: (props) => <Icon {...props} path={<polygon points="5 3 19 12 5 21 5 3"></polygon>} />,
+            Headphones: (props) => <Icon {...props} path={<><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></>} />,
+            Mic2: (props) => <Icon {...props} path={<><path d="m12 8-9.04 9.06a2.82 2.82 0 1 0 3.98 3.98l9.06-9.06"></path><path d="M12 8a2.83 2.83 0 1 0 4 4"></path><path d="M17 11a5 5 0 1 1-5 5"></path></>} />,
+            ExternalLink: (props) => <Icon {...props} path={<><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></>} />,
+            Terminal: (props) => <Icon {...props} path={<><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></>} />,
+            Cpu: (props) => <Icon {...props} path={<><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></>} />,
+            Network: (props) => <Icon {...props} path={<><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="9" y="2" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path></>} />,
+            Zap: (props) => <Icon {...props} path={<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>} />,
+            MessageSquare: (props) => <Icon {...props} path={<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>} />,
+            ChevronRight: (props) => <Icon {...props} path={<polyline points="9 18 15 12 9 6"></polyline>} />,
+            X: (props) => <Icon {...props} path={<><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></>} />,
+            Menu: (props) => <Icon {...props} path={<><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></>} />,
+            Search: (props) => <Icon {...props} path={<><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></>} />,
+            Activity: (props) => <Icon {...props} path={<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>} />,
+            Signal: (props) => <Icon {...props} path={<path d="M2 20h.01M7 20v-4m5 4v-8m5 8v-12m5 12v-16"></path>} />
+        };
+
+        // --- Data ---
+        const PODCAST_DATA = {
+            title: "Day1Global",
+            subtitle: "生而全球",
+            socials: {
+                twitter: "https://x.com/day1globalpod",
+                youtube: "#", // Placeholder
+                discord: "#"  // Placeholder
+            },
+            stats: {
+                subs: "14,217",
+                episodes: "65+"
+            },
+            hosts: [
+                { 
+                    name: "Star", 
+                    role: "Builder / PM", 
+                    desc: "10+年用户产品经理，技能树横跨内容社区、电商与AI。正在探索成为全球化时代的超级个体。",
+                    link: "https://x.com/starzq",
+                    avatar: "https://unavatar.io/twitter/starzq"
+                },
+                { 
+                    name: "Ruby", 
+                    role: "Operator", 
+                    desc: "10+年互联网运营，曾就职于亚马逊等科技公司。Web3 品牌观察者。",
+                    link: "https://x.com/Rubywang",
+                    avatar: "https://unavatar.io/twitter/Rubywang"
+                }
+            ],
+            signals: [
+                "未来已来，只是分布不均。",
+                "Code is Law, but Community is Power.",
+                "全球化超级个体 = Web3 + AI + 英语。",
+                "不仅要看清趋势，更要躬身入局。",
+                "去中心化不是目的，而是手段。",
+                "在数字世界重建信任。",
+                "Be a Builder, not just a Holder."
+            ],
+            episodes: [
+                {
+                    id: "E65",
+                    title: "150万亿传统金融上链需要隐私技术",
+                    guest: "Rand @Zama",
+                    desc: "为什么FHE（全同态加密）是区块链大规模采用的终极方案？对话隐私赛道龙头Zama CEO。",
+                    date: "10天前",
+                    duration: "59min",
+                    tags: ["Web3", "FHE", "Infra"]
+                },
+                {
+                    id: "E64",
+                    title: "稳定币发行方为什么都要做公链？",
+                    guest: "Todd",
+                    desc: "从百团大战到八仙过海。Tether、Circle、Stripe 的公链野心，以及 AI 支付时代的套利机会。",
+                    date: "1个月前",
+                    duration: "87min",
+                    tags: ["Stablecoin", "DeFi", "AI"]
+                },
+                {
+                    id: "E63",
+                    title: "从全球宏观到中美博弈",
+                    guest: "Frank",
+                    desc: "宏观视角下的加密市场与美股。比特币还是不是避险资产？普通人如何配置资产？",
+                    date: "1个月前",
+                    duration: "87min",
+                    tags: ["Macro", "Investment", "Strategy"]
+                }
+            ],
+            reviews: [
+                { user: "CryptoNative", content: "干货密度极高，国内少有的能深度聊透 Web3 基础设施的播客。", source: "Twitter" },
+                { user: "AI_Explorer", content: "关于 AI Agent 支付那一期太超前了，完全打开了我的思路。", source: "小宇宙" },
+                { user: "NomadLife", content: "不仅仅是技术，更是一种全球化的生活方式指南。Day1 Global!", source: "Discord" }
+            ]
+        };
+
+        // --- Components ---
+
+        const Nav = () => {
+            const [isOpen, setIsOpen] = useState(false);
+            
+            return (
+                <nav className="fixed w-full z-50 nav-glass">
+                    <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                        <div className="flex items-center gap-3 group cursor-pointer">
+                            <div className="w-10 h-10 bg-gradient-to-br from-[var(--accent-blue)] to-[var(--accent-purple)] rounded-lg flex items-center justify-center text-white shadow-[0_0_15px_rgba(56,189,248,0.3)] group-hover:scale-105 transition-transform">
+                                <Icons.Globe size={20} />
+                            </div>
+                            <div className="flex flex-col">
+                                <span className="font-bold text-lg tracking-tight leading-none text-white">Day1Global</span>
+                                <span className="text-[10px] text-[var(--accent-blue)] font-[var(--font-mono)] tracking-wider">WEB3_EDITION</span>
+                            </div>
+                        </div>
+                        
+                        <div className="hidden md:flex gap-8 text-sm font-medium">
+                            {['INDEX', 'ARCHIVE', 'SIGNALS', 'COMMUNITY'].map((item) => (
+                                <a key={item} href={`#${item.toLowerCase()}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:shadow-text transition-colors font-[var(--font-mono)]">
+                                    // {item}
+                                </a>
+                            ))}
+                        </div>
+
+                        <div className="hidden md:flex gap-3">
+                            <a href="https://day1global.xyz" target="_blank" className="p-2 text-[var(--text-secondary)] hover:text-white transition-colors">
+                                <Icons.ExternalLink size={20} />
+                            </a>
+                            <a href="https://www.xiaoyuzhoufm.com/podcast/6406cdf48f863a217a2cd054" target="_blank" className="btn-glow bg-[var(--text-primary)] text-black px-5 py-2 rounded-full text-xs font-bold font-[var(--font-mono)] flex items-center gap-2 hover:bg-white transition-colors">
+                                <Icons.Headphones size={14} /> SUBSCRIBE
+                            </a>
+                        </div>
+
+                        <button className="md:hidden text-[var(--text-primary)]" onClick={() => setIsOpen(!isOpen)}>
+                            {isOpen ? <Icons.X /> : <Icons.Menu />}
+                        </button>
+                    </div>
+
+                    {/* Mobile Menu */}
+                    {isOpen && (
+                        <div className="absolute top-full left-0 w-full bg-[#0B0C15] border-b border-gray-800 py-6 px-6 flex flex-col gap-6 shadow-2xl md:hidden backdrop-blur-xl">
+                            {['INDEX', 'ARCHIVE', 'SIGNALS', 'COMMUNITY'].map((item) => (
+                                <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setIsOpen(false)} className="text-xl font-[var(--font-mono)] text-[var(--text-primary)]">
+                                    &gt; {item}
+                                </a>
+                            ))}
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+
+        const Hero = () => {
+            return (
+                <section id="index" className="min-h-screen flex flex-col justify-center relative pt-24 px-6 overflow-hidden">
+                    <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-16 items-center relative z-10">
+                        
+                        {/* Left Content: Added Padding for better spacing */}
+                        <div className="lg:col-span-7 lg:pl-16">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--accent-green)]/30 bg-[var(--accent-green)]/10 text-[var(--accent-green)] text-xs font-[var(--font-mono)] mb-8">
+                                <span className="relative flex h-2 w-2">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-green)] opacity-75"></span>
+                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent-green)]"></span>
+                                </span>
+                                SYSTEM ONLINE: PREPARING FOR GLOBALIZATION
+                            </div>
+
+                            <h1 className="text-5xl md:text-7xl font-black leading-[1.1] mb-8 tracking-tight">
+                                <span className="block text-white">Day 1 Global</span>
+                                <span className="block gradient-text">生而全球</span>
+                            </h1>
+
+                            <p className="text-lg text-[var(--text-secondary)] mb-10 max-w-xl leading-relaxed">
+                                探索 <span className="text-[var(--text-primary)] border-b border-[var(--accent-blue)]">Web3 & AI</span> 时代的超级个体之路。<br/>
+                                连接全球创新者，打造属于你的 <span className="font-[var(--font-mono)] text-[var(--accent-blue)]">Network State</span>。
+                            </p>
+
+                            <div className="flex flex-wrap gap-4">
+                                <a href="#archive" className="btn-glow px-8 py-4 bg-gradient-to-r from-[var(--accent-blue)] to-[var(--accent-purple)] text-white rounded-lg font-bold flex items-center gap-2 hover:opacity-90 transition-all shadow-lg shadow-purple-500/20">
+                                    <Icons.Play size={18} fill="currentColor" /> START LISTENING
+                                </a>
+                                <a href="https://day1global.xyz" target="_blank" className="px-8 py-4 border border-white/20 bg-white/5 text-[var(--text-primary)] rounded-lg font-bold hover:bg-white/10 hover:border-white transition-all flex items-center gap-2 backdrop-blur-sm">
+                                    <Icons.Terminal size={18} /> READ MANIFESTO
+                                </a>
+                            </div>
+                        </div>
+
+                        {/* Right Content: Holographic Card with Stats */}
+                        <div className="lg:col-span-5 hidden lg:block perspective-1000">
+                            <div className="relative w-full bg-gradient-to-br from-white/10 to-white/5 rounded-3xl border border-white/10 backdrop-blur-xl p-8 flex flex-col justify-between transform rotate-y-12 hover:rotate-y-0 transition-transform duration-700 shadow-2xl group">
+                                
+                                {/* Card Header */}
+                                <div className="flex justify-between items-start mb-8">
+                                    <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center text-[var(--accent-blue)]">
+                                        <Icons.Globe size={24} />
+                                    </div>
+                                    <div className="text-right">
+                                        <div className="text-[10px] font-[var(--font-mono)] text-[var(--text-secondary)] tracking-widest">NETWORK STATUS</div>
+                                        <div className="text-[var(--accent-green)] text-sm font-bold flex items-center justify-end gap-1">
+                                            <Icons.Activity size={12} /> ONLINE
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {/* New Stats Section inside the card */}
+                                <div className="grid grid-cols-2 gap-4 mb-8">
+                                    <div className="bg-black/20 p-4 rounded-xl border border-white/5">
+                                        <div className="flex items-center gap-2 text-[var(--text-secondary)] text-xs font-[var(--font-mono)] mb-1">
+                                            <Icons.Cpu size={12} /> SUBSCRIBERS
+                                        </div>
+                                        <div className="text-2xl font-bold text-white">{PODCAST_DATA.stats.subs}</div>
+                                    </div>
+                                    <div className="bg-black/20 p-4 rounded-xl border border-white/5">
+                                        <div className="flex items-center gap-2 text-[var(--text-secondary)] text-xs font-[var(--font-mono)] mb-1">
+                                            <Icons.Signal size={12} /> EPISODES
+                                        </div>
+                                        <div className="text-2xl font-bold text-white">{PODCAST_DATA.stats.episodes}</div>
+                                    </div>
+                                </div>
+
+                                {/* Visual Element */}
+                                <div className="space-y-3 mb-8">
+                                    <div className="h-1.5 w-full bg-gray-800 rounded-full overflow-hidden">
+                                        <div className="h-full bg-[var(--accent-purple)] w-2/3 animate-pulse"></div>
+                                    </div>
+                                    <div className="h-1.5 w-full bg-gray-800 rounded-full overflow-hidden">
+                                        <div className="h-full bg-[var(--accent-blue)] w-1/2 animate-pulse" style={{animationDelay: '0.2s'}}></div>
+                                    </div>
+                                </div>
+
+                                {/* Hosts Info */}
+                                <div className="pt-6 border-t border-white/10">
+                                    <div className="text-xs font-[var(--font-mono)] text-[var(--text-secondary)] mb-2">OPERATED BY</div>
+                                    <div className="flex items-center gap-3">
+                                        <div className="flex -space-x-2">
+                                            <div className="w-8 h-8 rounded-full border-2 border-[#0B0C15] overflow-hidden bg-gray-700">
+                                                <img src={PODCAST_DATA.hosts[0].avatar} alt="Star" className="w-full h-full object-cover" />
+                                            </div>
+                                            <div className="w-8 h-8 rounded-full border-2 border-[#0B0C15] overflow-hidden bg-gray-700">
+                                                <img src={PODCAST_DATA.hosts[1].avatar} alt="Ruby" className="w-full h-full object-cover" />
+                                            </div>
+                                        </div>
+                                        <div className="text-sm font-bold text-white">Star & Ruby</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Signals = () => {
+            const [index, setIndex] = useState(0);
+
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    setIndex((prev) => (prev + 1) % PODCAST_DATA.signals.length);
+                }, 3000);
+                return () => clearInterval(interval);
+            }, []);
+
+            return (
+                <section id="signals" className="py-12 border-y border-white/5 bg-black/20 backdrop-blur-sm">
+                    <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center gap-8">
+                        <div className="flex items-center gap-2 text-[var(--accent-green)] font-[var(--font-mono)] whitespace-nowrap">
+                            <Icons.Terminal size={18} />
+                            <span>FUTURE_SIGNALS_LOG:</span>
+                        </div>
+                        <div className="flex-1 w-full font-[var(--font-mono)] text-lg md:text-xl text-[var(--text-primary)]">
+                            <span className="text-[var(--accent-blue)] mr-2">&gt;</span>
+                            {PODCAST_DATA.signals[index]}
+                            <span className="cursor-blink"></span>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const EpisodeList = () => {
+            return (
+                <section id="archive" className="py-24 px-6 relative">
+                    <div className="max-w-6xl mx-auto">
+                        <div className="flex items-end justify-between mb-16">
+                            <div>
+                                <h2 className="text-4xl font-bold mb-2 flex items-center gap-3 text-white">
+                                    <Icons.Network className="text-[var(--accent-blue)]" />
+                                    链上档案
+                                </h2>
+                                <p className="text-[var(--text-secondary)] font-[var(--font-mono)] text-sm">ON-CHAIN ARCHIVE // LATEST UPLOADS</p>
+                            </div>
+                            <a href="https://www.xiaoyuzhoufm.com/podcast/6406cdf48f863a217a2cd054" target="_blank" className="hidden md:flex items-center gap-2 text-[var(--accent-blue)] hover:text-white transition-colors font-[var(--font-mono)] text-sm">
+                                VIEW ALL NODES <Icons.ChevronRight size={16} />
+                            </a>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-6">
+                            {PODCAST_DATA.episodes.map((ep, idx) => (
+                                <div key={idx} className="tech-card p-6 md:p-8 rounded-xl group cursor-pointer hover:bg-white/5">
+                                    <div className="flex flex-col md:flex-row gap-6 md:items-center">
+                                        <div className="w-16 h-16 bg-white/5 rounded flex flex-col items-center justify-center font-[var(--font-mono)] text-[var(--text-secondary)] border border-white/10 group-hover:border-[var(--accent-blue)] transition-colors">
+                                            <span className="text-xs">VOL</span>
+                                            <span className="text-xl font-bold text-white">{ep.id.replace('E', '')}</span>
+                                        </div>
+                                        
+                                        <div className="flex-1">
+                                            <div className="flex flex-wrap items-center gap-3 mb-2">
+                                                <span className="px-2 py-0.5 rounded bg-[var(--accent-blue)]/20 text-[var(--accent-blue)] text-[10px] font-bold font-[var(--font-mono)] border border-[var(--accent-blue)]/30">
+                                                    GUEST: {ep.guest}
+                                                </span>
+                                                <span className="text-xs text-[var(--text-secondary)] font-[var(--font-mono)]">{ep.date} · {ep.duration}</span>
+                                            </div>
+                                            <h3 className="text-xl md:text-2xl font-bold mb-2 text-white group-hover:text-[var(--accent-blue)] transition-colors">
+                                                {ep.title}
+                                            </h3>
+                                            <p className="text-[var(--text-secondary)] text-sm line-clamp-2 max-w-3xl leading-relaxed">
+                                                {ep.desc}
+                                            </p>
+                                        </div>
+
+                                        <div className="flex gap-2">
+                                            {ep.tags.map((tag, i) => (
+                                                <span key={i} className="px-3 py-1 rounded border border-white/10 text-xs text-[var(--text-secondary)] font-[var(--font-mono)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors">
+                                                    #{tag}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Hosts = () => {
+            return (
+                <section className="py-24 px-6 relative bg-black/20">
+                    <div className="max-w-6xl mx-auto">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                            {/* Title Area */}
+                            <div className="flex flex-col justify-center">
+                                <h2 className="text-4xl font-bold mb-6 text-white">
+                                    Super <br/>
+                                    <span className="gradient-text">Individuals</span>
+                                </h2>
+                                <p className="text-[var(--text-secondary)] mb-8 text-lg leading-relaxed">
+                                    我们是Web3时代的观察者与建设者。
+                                    <br/>在这里，我们谈论的不仅仅是技术，更是未来的生存方式。
+                                </p>
+                            </div>
+
+                            {/* Host Cards */}
+                            <div className="grid gap-6">
+                                {PODCAST_DATA.hosts.map((host, idx) => (
+                                    <div key={idx} className="tech-card p-6 rounded-lg flex gap-5 items-start">
+                                        <div className="w-16 h-16 rounded-full border-2 border-white/10 overflow-hidden bg-gray-800 shrink-0">
+                                            <img 
+                                                src={host.avatar} 
+                                                alt={host.name}
+                                                className="w-full h-full object-cover"
+                                                onError={(e) => {
+                                                    e.target.style.display = 'none';
+                                                    e.target.nextSibling.style.display = 'flex';
+                                                }}
+                                            />
+                                            {/* Fallback */}
+                                            <div className="w-full h-full bg-gradient-to-tr from-gray-700 to-gray-600 hidden items-center justify-center font-bold text-xl text-white">
+                                                {host.name[0]}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <h3 className="text-xl font-bold text-white">{host.name}</h3>
+                                                <a href={host.link} target="_blank" className="text-[var(--accent-blue)] hover:underline text-xs font-[var(--font-mono)]">
+                                                    @{host.name}
+                                                </a>
+                                            </div>
+                                            <div className="text-xs text-[var(--accent-purple)] font-[var(--font-mono)] uppercase mb-3">
+                                                {host.role}
+                                            </div>
+                                            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                                                {host.desc}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Community = () => {
+            return (
+                <section id="community" className="py-20 px-6 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[var(--accent-blue)]/5 pointer-events-none"></div>
+                    
+                    <div className="max-w-4xl mx-auto text-center relative z-10">
+                        <div className="mb-8 flex justify-center">
+                            <div className="w-16 h-16 rounded-2xl bg-white text-black flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.3)]">
+                                <Icons.Zap size={32} fill="currentColor" />
+                            </div>
+                        </div>
+                        
+                        <h2 className="text-3xl md:text-5xl font-black mb-6 text-white">
+                            Join the <span className="text-[var(--accent-blue)]">Network</span>
+                        </h2>
+                        
+                        <p className="text-[var(--text-secondary)] mb-10 text-lg">
+                            订阅我们的 Newsletter，或加入 Discord 社区。<br/>
+                            与全球数万名数字游民和 Builders 一起，Day 1 Global.
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto mb-16">
+                            {PODCAST_DATA.reviews.map((review, idx) => (
+                                <div key={idx} className="bg-white/5 p-4 rounded-xl border border-white/5 text-left backdrop-blur-sm hover:bg-white/10 transition-colors">
+                                    <div className="flex items-center gap-2 mb-3 text-[var(--accent-green)] text-xs font-[var(--font-mono)]">
+                                        <Icons.MessageSquare size={12} /> {review.source}
+                                    </div>
+                                    <p className="text-sm text-gray-300 leading-relaxed">"{review.content}"</p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <a href="https://day1global.xyz" className="btn-glow inline-block px-10 py-4 bg-white text-black font-bold rounded-lg hover:bg-gray-200 transition-colors tracking-wide">
+                            BECOME A MEMBER
+                        </a>
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => {
+            return (
+                <footer className="py-12 border-t border-white/10 text-[var(--text-secondary)] text-sm font-[var(--font-mono)] bg-black/20">
+                    <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                        <div className="flex items-center gap-2">
+                            <Icons.Globe size={16} />
+                            <span>Day1Global © 2025</span>
+                        </div>
+                        
+                        <div className="flex gap-6">
+                            <a href={PODCAST_DATA.socials.twitter} target="_blank" className="hover:text-white transition-colors">TWITTER</a>
+                            <a href={PODCAST_DATA.socials.youtube} className="hover:text-white transition-colors">YOUTUBE</a>
+                            <a href={PODCAST_DATA.socials.discord} className="hover:text-white transition-colors">DISCORD</a>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                            <span>ALL SYSTEMS OPERATIONAL</span>
+                        </div>
+                    </div>
+                </footer>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="min-h-screen">
+                    <Nav />
+                    <Hero />
+                    <Signals />
+                    <EpisodeList />
+                    <Hosts />
+                    <Community />
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
